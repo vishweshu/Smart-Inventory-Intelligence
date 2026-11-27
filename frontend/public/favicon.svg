@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background rounded rect with gradient -->
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect width="64" height="64" rx="14" fill="url(#glow)"/>
+
+  <!-- Isometric cube (inventory box) -->
+  <path d="M14 26L32 16L50 26V42L32 52L14 42V26Z"
+        stroke="#60A5FA" stroke-width="2" stroke-linejoin="round" fill="#1E3A8A" fill-opacity="0.9"/>
+  <!-- Top face highlight -->
+  <path d="M14 26L32 36L50 26" stroke="#93C5FD" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Center spine -->
+  <path d="M32 36V52" stroke="#93C5FD" stroke-width="1.8"/>
+  <!-- Left face inner edge -->
+  <path d="M14 26L14 42" stroke="#3B82F6" stroke-width="1" stroke-opacity="0.5"/>
+  <!-- Right face inner edge -->
+  <path d="M50 26L50 42" stroke="#3B82F6" stroke-width="1" stroke-opacity="0.5"/>
+
+  <!-- AI signal arc (top right) -->
+  <path d="M40 11C47 13 51 19 52 26" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <circle cx="52" cy="10" r="2.5" fill="#38BDF8"/>
+
+  <!-- Green checkmark circle (clarity / resolved) -->
+  <circle cx="47" cy="46" r="9.5" fill="#16A34A"/>
+  <circle cx="47" cy="46" r="9.5" stroke="#172554" stroke-width="2"/>
+  <path d="M42.5 46L45.5 49L52 43" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

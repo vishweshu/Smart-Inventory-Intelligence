@@ -1,0 +1,78 @@
+services:
+  # ─────────────────────────────────────────────────────────────────
+  # BACKEND — FastAPI (Python)
+  # ─────────────────────────────────────────────────────────────────
+  - type: web
+    name: claritystock-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.prod.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+
+    # Persistent disk so SQLite data survives deploys
+    disk:
+      name: claritystock-data
+      mountPath: /data
+      sizeGB: 1
+
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:////data/claritystock.db
+
+      - key: JWT_SECRET_KEY
+        generateValue: true          # Render auto-generates a secure random value
+
+      - key: ENVIRONMENT
+        value: production
+
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "720"
+
+      # CORS: will be updated after the frontend URL is known
+      - key: CORS_ORIGINS
+        value: https://claritystock-ai.onrender.com
+
+      # AI keys — set manually in Render dashboard if you use Gemini/OpenAI features
+      - key: AI_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        value: ""
+      - key: OPENAI_API_KEY
+        value: ""
+
+      - key: KAFKA_ENABLED
+        value: "false"
+
+  # ─────────────────────────────────────────────────────────────────
+  # FRONTEND — React/Vite (Static Site)
+  # ─────────────────────────────────────────────────────────────────
+  - type: web
+    name: claritystock-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    plan: free
+
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-store        # always fresh for SPA
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable   # Vite hashed assets cached 1 year
+
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html   # React Router SPA fallback
+
+    envVars:
+      # Point the frontend to the backend service URL
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: claritystock-backend
+          property: host
+          format: https://{host}
