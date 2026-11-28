@@ -180,6 +180,16 @@ export function RecommendationsPage() {
     onError: (err: any) => setFeedback(`Dismiss failed: ${err.message}`),
   });
 
+  React.useEffect(() => {
+    if (proposalModalRecId || simulationModalRecId || resolveModalRecId || selectedEvidence) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+  }, [proposalModalRecId, simulationModalRecId, resolveModalRecId, selectedEvidence]);
+
   const filteredRecs = useMemo(() => {
     return (recs || []).filter((r: any) => {
       const st = (r.status || "").toUpperCase();
@@ -550,9 +560,9 @@ export function RecommendationsPage() {
       {/* 1. INTERACTIVE CREATE PO PROPOSAL MODAL                   */}
       {/* ========================================================= */}
       {proposalModalRecId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-2xl my-8">
-            <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto pt-6 sm:pt-10 pb-10">
+          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[88vh] flex flex-col animate-scale-in">
+            <div className="flex items-start justify-between gap-3 p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
                   <FilePlus2 className="h-5 w-5" />
@@ -576,17 +586,18 @@ export function RecommendationsPage() {
                 <LoadingState label="Calculating true material shortage and supplier pricing..." />
               </div>
             ) : shortageData ? (
-              <div className="space-y-4 pt-4 text-xs">
-                {/* Anti-Duplicate Alert if applicable */}
-                {shortageData.duplicate_prevention?.has_duplicate_proposal && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-amber-800 flex items-start gap-2.5">
-                    <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="block font-semibold">Active Proposal Already Exists:</strong>
-                      <span>{shortageData.duplicate_prevention.message}</span>
+              <>
+                <div className="space-y-4 p-6 overflow-y-auto flex-1 text-xs">
+                  {/* Anti-Duplicate Alert if applicable */}
+                  {shortageData.duplicate_prevention?.has_duplicate_proposal && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-amber-800 flex items-start gap-2.5">
+                      <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong className="block font-semibold">Active Proposal Already Exists:</strong>
+                        <span>{shortageData.duplicate_prevention.message}</span>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
                 {/* Inventory & Demand Breakdown */}
                 <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
@@ -711,8 +722,10 @@ export function RecommendationsPage() {
                   />
                 </div>
 
+                </div>
+
                 {/* Modal Footer */}
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between px-6 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 rounded-b-2xl shrink-0">
                   <span className="text-[11px] text-slate-400">
                     * Created in <strong>Pending Approval</strong> status for Procurement review.
                   </span>
@@ -739,7 +752,7 @@ export function RecommendationsPage() {
                     </Button>
                   </div>
                 </div>
-              </div>
+              </>
             ) : null}
           </div>
         </div>
@@ -772,9 +785,9 @@ export function RecommendationsPage() {
       {/* 2. RICH MULTI-SCENARIO SIMULATION REPORT MODAL            */}
       {/* ========================================================= */}
       {simulationModalRecId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-2xl my-8">
-            <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto pt-6 sm:pt-10 pb-10">
+          <div className="w-full max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[88vh] flex flex-col animate-scale-in">
+            <div className="flex items-start justify-between gap-3 p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
                   <Play className="h-5 w-5" />
@@ -798,7 +811,8 @@ export function RecommendationsPage() {
                 <LoadingState label="Simulating multi-scenario delivery impacts..." />
               </div>
             ) : simData ? (
-              <div className="space-y-5 pt-4 text-xs">
+              <>
+                <div className="space-y-5 p-6 overflow-y-auto flex-1 text-xs">
                 {/* A. Current Situation Card */}
                 <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
@@ -884,8 +898,10 @@ export function RecommendationsPage() {
                   </div>
                 </div>
 
+                </div>
+
                 {/* Modal Footer */}
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between px-6 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 rounded-b-2xl shrink-0">
                   <span className="text-[11px] text-slate-400 flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
                     Zero Real Data Modified (Safe Preview)
@@ -911,7 +927,7 @@ export function RecommendationsPage() {
                     )}
                   </div>
                 </div>
-              </div>
+              </>
             ) : null}
           </div>
         </div>
@@ -921,9 +937,9 @@ export function RecommendationsPage() {
       {/* 3. PROBLEM-VERIFIED RESOLVE MODAL                         */}
       {/* ========================================================= */}
       {resolveModalRecId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto pt-6 sm:pt-10 pb-10">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[88vh] flex flex-col animate-scale-in">
+            <div className="flex items-start justify-between gap-3 p-6 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                   <Check className="h-5 w-5" />
@@ -945,79 +961,81 @@ export function RecommendationsPage() {
                 <LoadingState label="Verifying material availability..." />
               </div>
             ) : verifyData ? (
-              <div className="space-y-4 pt-4 text-xs">
-                {verifyData.can_resolve ? (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 space-y-2">
-                    <div className="flex items-center gap-2 font-bold text-sm">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                      Problem Verified as Resolved!
-                    </div>
-                    <p className="text-xs leading-relaxed">{verifyData.message}</p>
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 font-bold text-sm">
-                        <AlertCircle className="h-5 w-5 text-rose-600" />
-                        Cannot Mark Resolved Yet
-                      </span>
-                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-900">
-                        {verifyData.status_label}
-                      </span>
-                    </div>
-                    <p className="text-xs leading-relaxed">{verifyData.message}</p>
-
-                    <div className="pt-2 text-[11px] text-rose-700/80 border-t border-rose-200/60">
-                      Merely generating a purchase proposal or waiting for shipments does not resolve the stock deficit. Once goods are received at the warehouse, the problem is marked resolved.
-                    </div>
-                  </div>
-                )}
-
-                {/* Collapsible Manual Override Option */}
-                {!verifyData.can_resolve && (
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <button
-                      type="button"
-                      onClick={() => setOverrideActive(!overrideActive)}
-                      className="text-xs text-slate-500 hover:text-slate-700 flex items-center justify-between w-full font-medium"
-                    >
-                      <span>Authorized Manual Override (Audit Logged)</span>
-                      {overrideActive ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                    </button>
-
-                    {overrideActive && (
-                      <div className="mt-3 space-y-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                            Override Justification Reason (Required):
-                          </label>
-                          <textarea
-                            rows={2}
-                            value={overrideReason}
-                            onChange={(e) => setOverrideReason(e.target.value)}
-                            placeholder="e.g. Material acquired from local partner plant; order satisfied off-system."
-                            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-xs"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                            Audit Evidence / PO Reference:
-                          </label>
-                          <input
-                            type="text"
-                            value={overrideEvidence}
-                            onChange={(e) => setOverrideEvidence(e.target.value)}
-                            placeholder="e.g. Transfer Ticket #TT-9024"
-                            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs"
-                          />
-                        </div>
+              <>
+                <div className="space-y-4 p-6 overflow-y-auto flex-1 text-xs">
+                  {verifyData.can_resolve ? (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 space-y-2">
+                      <div className="flex items-center gap-2 font-bold text-sm">
+                        <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                        Problem Verified as Resolved!
                       </div>
-                    )}
-                  </div>
-                )}
+                      <p className="text-xs leading-relaxed">{verifyData.message}</p>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 font-bold text-sm">
+                          <AlertCircle className="h-5 w-5 text-rose-600" />
+                          Cannot Mark Resolved Yet
+                        </span>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-900">
+                          {verifyData.status_label}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed">{verifyData.message}</p>
+
+                      <div className="pt-2 text-[11px] text-rose-700/80 border-t border-rose-200/60">
+                        Merely generating a purchase proposal or waiting for shipments does not resolve the stock deficit. Once goods are received at the warehouse, the problem is marked resolved.
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Collapsible Manual Override Option */}
+                  {!verifyData.can_resolve && (
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => setOverrideActive(!overrideActive)}
+                        className="text-xs text-slate-500 hover:text-slate-700 flex items-center justify-between w-full font-medium"
+                      >
+                        <span>Authorized Manual Override (Audit Logged)</span>
+                        {overrideActive ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                      </button>
+
+                      {overrideActive && (
+                        <div className="mt-3 space-y-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                              Override Justification Reason (Required):
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={overrideReason}
+                              onChange={(e) => setOverrideReason(e.target.value)}
+                              placeholder="e.g. Material acquired from local partner plant; order satisfied off-system."
+                              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                              Audit Evidence / PO Reference:
+                            </label>
+                            <input
+                              type="text"
+                              value={overrideEvidence}
+                              onChange={(e) => setOverrideEvidence(e.target.value)}
+                              placeholder="e.g. Transfer Ticket #TT-9024"
+                              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 {/* Modal Footer */}
-                <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex flex-wrap items-center justify-end gap-2 px-6 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 rounded-b-2xl shrink-0">
                   <Button variant="outline" size="sm" onClick={() => setResolveModalRecId(null)}>
                     Cancel
                   </Button>
@@ -1101,7 +1119,7 @@ export function RecommendationsPage() {
                     )
                   )}
                 </div>
-              </div>
+              </>
             ) : null}
           </div>
         </div>
@@ -1123,9 +1141,9 @@ export function RecommendationsPage() {
 
       {/* 5. EVIDENCE MODAL */}
       {selectedEvidence && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-2xl">
-            <div className="flex items-center justify-between mb-4">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto pt-6 sm:pt-10 pb-10">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[85vh] flex flex-col animate-scale-in">
+            <div className="flex items-center justify-between p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div>
                 <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Supporting Operational Evidence
@@ -1139,11 +1157,13 @@ export function RecommendationsPage() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <pre className="rounded-xl bg-slate-950 text-slate-100 p-4 text-xs overflow-x-auto max-h-80 font-mono">
-              {JSON.stringify(selectedEvidence.supporting_evidence, null, 2)}
-            </pre>
-            <div className="mt-4 flex justify-end">
-              <Button variant="outline" onClick={() => setSelectedEvidence(null)}>Close</Button>
+            <div className="p-6 overflow-y-auto flex-1">
+              <pre className="rounded-xl bg-slate-950 text-slate-100 p-4 text-xs overflow-x-auto font-mono">
+                {JSON.stringify(selectedEvidence.supporting_evidence, null, 2)}
+              </pre>
+            </div>
+            <div className="flex items-center justify-end px-6 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 rounded-b-2xl shrink-0">
+              <Button variant="outline" size="sm" onClick={() => setSelectedEvidence(null)}>Close</Button>
             </div>
           </div>
         </div>
