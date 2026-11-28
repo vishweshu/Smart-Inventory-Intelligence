@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Clock, PackageCheck, ShieldCheck, Truck } from "lucid
 import { apiFetch } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { Button, Card, LoadingState, PageHeader, StatusBadge } from "../components/ui/DesignSystem";
+import { LocationTracker } from "../components/logistics/LocationTracker";
 
 export function PurchaseOrderDetailsPage() {
   const { poNumber } = useParams<{ poNumber: string }>();
@@ -78,6 +79,17 @@ export function PurchaseOrderDetailsPage() {
           {feedback}
         </div>
       )}
+
+      {/* Live Inbound Location & Shipment Tracking */}
+      <div className="mb-6">
+        <LocationTracker
+          tracking={po.tracking}
+          poNumber={po.po_number}
+          onRefresh={() => {
+            void qc.invalidateQueries({ queryKey: ["po-detail", poNumber] });
+          }}
+        />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
         <Card title="Supplier & Authorization">

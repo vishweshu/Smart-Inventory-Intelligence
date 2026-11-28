@@ -33,6 +33,7 @@ from app.services.audit_service import record_audit_log
 from app.services.event_service import get_feed_health, ingest_event, replay_event, simulate_demo_event
 from app.services.realtime_service import realtime_hub
 from app.services.risk_service import recalculate_all_order_risks
+from app.services.tracking_service import get_po_location_tracking
 
 router = APIRouter(prefix="/api", tags=["procurement-events-admin"])
 
@@ -333,7 +334,34 @@ def get_purchase_order_detail(po_ref: str, _user: User = Depends(get_current_use
             }
             for i in po.items
         ],
+        "tracking": get_po_location_tracking(po),
     }
+
+
+@router.get("/purchase-orders/{po_ref}/tracking")
+def get_purchase_order_tracking(po_ref: str, _user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    q = db.query(PurchaseOrder).options(
+        joinedload(PurchaseOrder.supplier),
+        joinedload(PurchaseOrder.items).joinedload(PurchaseOrderItem.material),
+    )
+    po = q.filter(PurchaseOrder.id == int(po_ref)).first() if po_ref.isdigit() else q.filter(PurchaseOrder.po_number == po_ref.upper()).first()
+    if not po:
+        raise HTTPException(status_code=404, detail="Purchase order not found.")
+    return get_po_location_tracking(po)
+
+
+@router.post("/purchase-orders/{po_ref}/tracking/ping")
+def ping_purchase_order_gps(po_ref: str, _user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    q = db.query(PurchaseOrder).options(
+        joinedload(PurchaseOrder.supplier),
+        joinedload(PurchaseOrder.items).joinedload(PurchaseOrderItem.material),
+    )
+    po = q.filter(PurchaseOrder.id == int(po_ref)).first() if po_ref.isdigit() else q.filter(PurchaseOrder.po_number == po_ref.upper()).first()
+    if not po:
+        raise HTTPException(status_code=404, detail="Purchase order not found.")
+    tracking = get_po_location_tracking(po)
+    tracking["current_position"]["last_ping"] = f"Live GPS Signal Refreshed at {datetime.now(timezone.utc).strftime('%I:%M:%S %p UTC')}"
+    return tracking
 
 
 # --- Streaming Events & Feed Health ---

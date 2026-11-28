@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Clock, PackageCheck, Plus, ShieldCheck, Truck, X } from "lucide-react";
+import { Check, Clock, MapPin, PackageCheck, Plus, ShieldCheck, Truck, X } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import {
@@ -250,7 +250,17 @@ export function PurchaseOrdersPage() {
                     <td className="py-2.5 pr-3">{po.expected_delivery_date}</td>
                     <td className="py-2.5 pr-3 text-right font-medium">${po.total_cost.toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
                     <td className="py-2.5 pr-3">{po.is_confirmed ? "Yes" : "No (Draft)"}</td>
-                    <td className="py-2.5 pr-3"><StatusBadge status={po.status} /></td>
+                    <td className="py-2.5 pr-3">
+                      <StatusBadge status={po.status} />
+                      <div className="mt-1">
+                        <Link
+                          to={`/purchase-orders/${po.po_number}`}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] hover:underline"
+                        >
+                          <MapPin className="h-3 w-3" /> Track Location
+                        </Link>
+                      </div>
+                    </td>
                     <td className="py-2.5">
                       <div className="flex flex-wrap gap-1.5">
                         {!po.is_confirmed && canApprove && (
