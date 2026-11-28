@@ -168,14 +168,15 @@ export function DeliveryRiskPage() {
 
         <div className="space-y-4">
           {filtered.map((r) => {
-            const isLate = r.days_early_or_late < 0 || r.risk_level === "CRITICAL";
+            const isLate = r.days_early_or_late < 0;
+            const isCritical = r.risk_level === "CRITICAL";
             const isWatch = r.risk_level === "HIGH RISK" || r.risk_level === "MEDIUM RISK";
 
             return (
               <div
                 key={r.order_code}
                 className={`rounded-xl border p-5 transition-all ${
-                  isLate
+                  isLate || isCritical
                     ? "border-rose-200 bg-rose-50/40 dark:bg-rose-950/20 dark:border-rose-900/50"
                     : isWatch
                     ? "border-amber-200 bg-amber-50/40 dark:bg-amber-950/20 dark:border-amber-900/50"
@@ -187,14 +188,14 @@ export function DeliveryRiskPage() {
                   <div className="flex items-center gap-3">
                     <div
                       className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        isLate
+                        isLate || isCritical
                           ? "bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300"
                           : isWatch
                           ? "bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300"
                           : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300"
                       }`}
                     >
-                      {isLate ? <AlertCircle className="h-5 w-5" /> : isWatch ? <AlertTriangle className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
+                      {isLate || isCritical ? <AlertCircle className="h-5 w-5" /> : isWatch ? <AlertTriangle className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
                     </div>
 
                     <div>
@@ -216,7 +217,7 @@ export function DeliveryRiskPage() {
                   <div className="flex items-center gap-3">
                     <span
                       className={`text-xs font-bold px-3 py-1 rounded-full ${
-                        isLate
+                        isLate || isCritical
                           ? "bg-rose-100 text-rose-800 dark:bg-rose-900/80 dark:text-rose-200"
                           : isWatch
                           ? "bg-amber-100 text-amber-800 dark:bg-amber-900/80 dark:text-amber-200"
@@ -225,8 +226,12 @@ export function DeliveryRiskPage() {
                     >
                       {isLate
                         ? `Expected to be ${Math.abs(r.days_early_or_late)} days late`
+                        : isCritical
+                        ? "Critical risk (Bottleneck detected)"
                         : isWatch
                         ? "Delivery at risk"
+                        : r.days_early_or_late > 0
+                        ? `On schedule (${r.days_early_or_late}d ahead)`
                         : "On schedule (On time)"}
                     </span>
                   </div>

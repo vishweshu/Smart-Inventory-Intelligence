@@ -369,7 +369,7 @@ def evaluate_order_risk(
     latest_safe_procurement_date = order.crd_date - timedelta(days=production_days + shipping_days + max_supplier_lead)
     procurement_countdown_days = (latest_safe_procurement_date - today).days
 
-    if days_early_or_late < -2 or (order.status == "Delayed"):
+    if days_early_or_late < -2 or (order.status == "Delayed" and days_early_or_late < 0):
         risk_level = "CRITICAL"
     elif days_early_or_late < 0:
         risk_level = "HIGH RISK"
@@ -473,9 +473,12 @@ def recalculate_all_order_risks(db: Session, commit: bool = True) -> List[Dict[s
         order.risk_level = res["risk_level"]
         order.risk_probability = res["risk_probability"]
         order.risk_explanation = " ".join(res["main_risk_factors"])
-        if order.status not in ("Cancelled", "Shipped") and res["days_early_or_late"] < -2:
-            if order.status not in ("In Production", "Ready to Ship"):
-                order.status = "Delayed"
+        if order.status not in ("Cancelled", "Shipped"):
+            if res["days_early_or_late"] < -2:
+                if order.status not in ("In Production", "Ready to Ship"):
+                    order.status = "Delayed"
+            elif order.status == "Delayed" and res["days_early_or_late"] >= 0:
+                order.status = "Allocated" if order.allocation_status == "Fully Allocated" else "Scheduled"
         results.append(res)
     if commit:
         db.commit()
