@@ -111,11 +111,117 @@ DESTINATION_WAREHOUSE = {
     "lng": 77.5197,
 }
 
+CITY_HUBS: Dict[str, Dict[str, Any]] = {
+    "jamshedpur": SUPPLIER_ORIGINS["tata steel"],
+    "bengaluru": SUPPLIER_ORIGINS["bharat micro"],
+    "bangalore": SUPPLIER_ORIGINS["bharat micro"],
+    "electronic city": SUPPLIER_ORIGINS["bharat micro"],
+    "gujarat": SUPPLIER_ORIGINS["reliance"],
+    "ahmedabad": SUPPLIER_ORIGINS["reliance"],
+    "dahej": SUPPLIER_ORIGINS["reliance"],
+    "vadodara": SUPPLIER_ORIGINS["reliance"],
+    "surat": SUPPLIER_ORIGINS["reliance"],
+    "chennai": SUPPLIER_ORIGINS["sundram"],
+    "tamil nadu": SUPPLIER_ORIGINS["sundram"],
+    "padi": SUPPLIER_ORIGINS["sundram"],
+    "pune": SUPPLIER_ORIGINS["l&t"],
+    "maharashtra": SUPPLIER_ORIGINS["l&t"],
+    "talegaon": SUPPLIER_ORIGINS["l&t"],
+    "mumbai": {
+        "facility_name": "Bhiwandi Central Freight Terminal",
+        "city": "Mumbai (Bhiwandi), Maharashtra",
+        "lat": 19.2967,
+        "lng": 73.0631,
+        "total_distance_km": 985,
+        "carrier": "BlueDart Express Inter-State",
+        "vehicle": "MH-04-AX-5510",
+        "driver": "Manoj Patil (+91 98200-55412)",
+        "route_waypoints": [
+            {"id": "cp-1", "title": "Bhiwandi Logistics Hub Dispatch", "location": "Mumbai, MH", "lat": 19.2967, "lng": 73.0631, "dist": 0},
+            {"id": "cp-2", "title": "Pune Ring Road Freight Gate", "location": "Pune, MH", "lat": 18.5204, "lng": 73.8567, "dist": 160},
+            {"id": "cp-3", "title": "Kolhapur Border Weighbridge", "location": "Kolhapur, MH", "lat": 16.7050, "lng": 74.2433, "dist": 390},
+            {"id": "cp-4", "title": "Hubballi Highway Terminal", "location": "Hubballi, KA", "lat": 15.3647, "lng": 75.1240, "dist": 600},
+            {"id": "cp-5", "title": "Nelamangala Inbound Ring Road", "location": "Nelamangala, KA", "lat": 13.0973, "lng": 77.3912, "dist": 940},
+        ],
+    },
+    "delhi": {
+        "facility_name": "NCR Regional Logistics Park",
+        "city": "Delhi / Gurgaon, NCR",
+        "lat": 28.4595,
+        "lng": 77.0266,
+        "total_distance_km": 2150,
+        "carrier": "TCI Freight Express Container",
+        "vehicle": "HR-26-EE-9901",
+        "driver": "Virender Singh (+91 98110-88421)",
+        "route_waypoints": [
+            {"id": "cp-1", "title": "Gurgaon Freight Staging Bay", "location": "Gurgaon, NCR", "lat": 28.4595, "lng": 77.0266, "dist": 0},
+            {"id": "cp-2", "title": "Jaipur NH-48 Express Checkpoint", "location": "Jaipur, RJ", "lat": 26.9124, "lng": 75.7873, "dist": 270},
+            {"id": "cp-3", "title": "Udaipur Transit Corridor", "location": "Udaipur, RJ", "lat": 24.5854, "lng": 73.7125, "dist": 660},
+            {"id": "cp-4", "title": "Ahmedabad Ring Road Weighbridge", "location": "Ahmedabad, GJ", "lat": 23.0225, "lng": 72.5714, "dist": 920},
+            {"id": "cp-5", "title": "Pune Southern Express Corridor", "location": "Pune, MH", "lat": 18.5204, "lng": 73.8567, "dist": 1450},
+            {"id": "cp-6", "title": "Tumakuru Inbound Highway Hub", "location": "Tumakuru, KA", "lat": 13.3392, "lng": 77.1017, "dist": 2080},
+        ],
+    },
+    "gurgaon": {
+        "facility_name": "NCR Regional Logistics Park",
+        "city": "Delhi / Gurgaon, NCR",
+        "lat": 28.4595,
+        "lng": 77.0266,
+        "total_distance_km": 2150,
+        "carrier": "TCI Freight Express Container",
+        "vehicle": "HR-26-EE-9901",
+        "driver": "Virender Singh (+91 98110-88421)",
+        "route_waypoints": [
+            {"id": "cp-1", "title": "Gurgaon Freight Staging Bay", "location": "Gurgaon, NCR", "lat": 28.4595, "lng": 77.0266, "dist": 0},
+            {"id": "cp-2", "title": "Jaipur NH-48 Express Checkpoint", "location": "Jaipur, RJ", "lat": 26.9124, "lng": 75.7873, "dist": 270},
+            {"id": "cp-3", "title": "Ahmedabad Ring Road Weighbridge", "location": "Ahmedabad, GJ", "lat": 23.0225, "lng": 72.5714, "dist": 920},
+            {"id": "cp-4", "title": "Tumakuru Inbound Highway Hub", "location": "Tumakuru, KA", "lat": 13.3392, "lng": 77.1017, "dist": 2080},
+        ],
+    },
+    "hyderabad": {
+        "facility_name": "Medchal Industrial Freight Terminal",
+        "city": "Hyderabad, Telangana",
+        "lat": 17.6297,
+        "lng": 78.4815,
+        "total_distance_km": 570,
+        "carrier": "Gati-KWE Express Logistics",
+        "vehicle": "TS-08-UB-7720",
+        "driver": "K. Venkatesh (+91 98490-33219)",
+        "route_waypoints": [
+            {"id": "cp-1", "title": "Medchal Logistics Hub Dispatch", "location": "Hyderabad, TS", "lat": 17.6297, "lng": 78.4815, "dist": 0},
+            {"id": "cp-2", "title": "Jadcherla Toll Plaza Checkpoint", "location": "Jadcherla, TS", "lat": 16.7645, "lng": 78.1408, "dist": 95},
+            {"id": "cp-3", "title": "Kurnool Inter-State Weighbridge", "location": "Kurnool, AP", "lat": 15.8281, "lng": 78.0373, "dist": 215},
+            {"id": "cp-4", "title": "Anantapur Southern Express Terminal", "location": "Anantapur, AP", "lat": 14.6819, "lng": 77.6006, "dist": 365},
+            {"id": "cp-5", "title": "Devanahalli Bengaluru Gateway", "location": "Devanahalli, KA", "lat": 13.2483, "lng": 77.7126, "dist": 530},
+        ],
+    },
+    "kolkata": {
+        "facility_name": "Dankuni Multi-Modal Freight Complex",
+        "city": "Kolkata (Dankuni), West Bengal",
+        "lat": 22.6844,
+        "lng": 88.2917,
+        "total_distance_km": 1880,
+        "carrier": "BlueDart Apex Express",
+        "vehicle": "WB-11-C-3380",
+        "driver": "Pradip Roy (+91 98300-11299)",
+        "route_waypoints": [
+            {"id": "cp-1", "title": "Dankuni Freight Staging", "location": "Kolkata, WB", "lat": 22.6844, "lng": 88.2917, "dist": 0},
+            {"id": "cp-2", "title": "Bhubaneswar NH-16 Toll Gate", "location": "Bhubaneswar, OD", "lat": 20.2961, "lng": 85.8245, "dist": 440},
+            {"id": "cp-3", "title": "Visakhapatnam Port Road Interchange", "location": "Visakhapatnam, AP", "lat": 17.6868, "lng": 83.2185, "dist": 880},
+            {"id": "cp-4", "title": "Vijayawada Multi-Modal Hub", "location": "Vijayawada, AP", "lat": 16.5062, "lng": 80.6480, "dist": 1230},
+            {"id": "cp-5", "title": "Hosakote Tollway Gate", "location": "Hosakote, KA", "lat": 13.0706, "lng": 77.7981, "dist": 1840},
+        ],
+    },
+}
+
 
 def _match_supplier_config(supplier_name: str, supplier_country: str) -> Dict[str, Any]:
     text = (supplier_name + " " + (supplier_country or "")).lower()
     for key, cfg in SUPPLIER_ORIGINS.items():
         if key in text:
+            return cfg
+    for city_key, cfg in CITY_HUBS.items():
+        if city_key in text:
             return cfg
     # Default fallback origin
     return {
