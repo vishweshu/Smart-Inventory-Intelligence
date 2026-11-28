@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -559,9 +560,9 @@ export function RecommendationsPage() {
       {/* ========================================================= */}
       {/* 1. INTERACTIVE CREATE PO PROPOSAL MODAL                   */}
       {/* ========================================================= */}
-      {proposalModalRecId && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto pt-6 sm:pt-10 pb-10">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[88vh] flex flex-col animate-scale-in">
+      {proposalModalRecId && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[88vh] flex flex-col my-auto animate-scale-in">
             <div className="flex items-start justify-between gap-3 p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
@@ -755,7 +756,8 @@ export function RecommendationsPage() {
               </>
             ) : null}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Proposal Created Success Banner */}
@@ -784,9 +786,9 @@ export function RecommendationsPage() {
       {/* ========================================================= */}
       {/* 2. RICH MULTI-SCENARIO SIMULATION REPORT MODAL            */}
       {/* ========================================================= */}
-      {simulationModalRecId && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto pt-6 sm:pt-10 pb-10">
-          <div className="w-full max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[88vh] flex flex-col animate-scale-in">
+      {simulationModalRecId && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[88vh] flex flex-col my-auto animate-scale-in">
             <div className="flex items-start justify-between gap-3 p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
@@ -930,15 +932,16 @@ export function RecommendationsPage() {
               </>
             ) : null}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ========================================================= */}
       {/* 3. PROBLEM-VERIFIED RESOLVE MODAL                         */}
       {/* ========================================================= */}
-      {resolveModalRecId && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto pt-6 sm:pt-10 pb-10">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[88vh] flex flex-col animate-scale-in">
+      {resolveModalRecId && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[88vh] flex flex-col my-auto animate-scale-in">
             <div className="flex items-start justify-between gap-3 p-6 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -1122,7 +1125,8 @@ export function RecommendationsPage() {
               </>
             ) : null}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* 4. DISMISS MODAL */}
@@ -1140,9 +1144,9 @@ export function RecommendationsPage() {
       )}
 
       {/* 5. EVIDENCE MODAL */}
-      {selectedEvidence && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto pt-6 sm:pt-10 pb-10">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[85vh] flex flex-col animate-scale-in">
+      {selectedEvidence && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[85vh] flex flex-col my-auto animate-scale-in">
             <div className="flex items-center justify-between p-6 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div>
                 <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -1166,7 +1170,8 @@ export function RecommendationsPage() {
               <Button variant="outline" size="sm" onClick={() => setSelectedEvidence(null)}>Close</Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

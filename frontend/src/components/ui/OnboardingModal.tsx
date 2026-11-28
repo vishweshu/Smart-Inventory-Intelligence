@@ -1,4 +1,5 @@
 import React from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, Layers, MessageSquareWarning, ShieldCheck, Truck, X } from "lucide-react";
 import { Button } from "./DesignSystem";
 
@@ -13,8 +14,6 @@ export function OnboardingModal({ open, onClose, onComplete }: { open: boolean; 
     }
   }, [open]);
 
-  if (!open) return null;
-
   const concepts = [
     {
       icon: Layers,
@@ -24,7 +23,7 @@ export function OnboardingModal({ open, onClose, onComplete }: { open: boolean; 
     {
       icon: Truck,
       title: "Customer Request Date (CRD) & Delivery Risk",
-      body: "StockPilot compares your Projected Ship Date (materials ready + production + shipping) against each order's CRD to flag ON TRACK through CRITICAL risk early.",
+      body: "ClarityStock compares your Projected Ship Date (materials ready + production + shipping) against each order's CRD to flag ON TRACK through CRITICAL risk early.",
     },
     {
       icon: MessageSquareWarning,
@@ -38,9 +37,11 @@ export function OnboardingModal({ open, onClose, onComplete }: { open: boolean; 
     },
   ];
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto pt-6 sm:pt-10 pb-10">
-      <div className="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-scale-in">
+  if (!open || typeof document === "undefined") return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto">
+      <div className="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden max-h-[85vh] flex flex-col my-auto animate-scale-in">
         <div className="flex items-center justify-between bg-[#172554] px-6 py-4 text-white shrink-0">
           <div>
             <h2 className="text-lg font-semibold">Welcome to ClarityStock AI</h2>
@@ -82,6 +83,7 @@ export function OnboardingModal({ open, onClose, onComplete }: { open: boolean; 
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
