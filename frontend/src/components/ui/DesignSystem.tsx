@@ -208,28 +208,39 @@ export function ConfirmModal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xl">
-        <div className="flex items-start justify-between gap-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto">
+      <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl my-auto max-h-[92vh] flex flex-col animate-scale-in">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 px-6 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-2.5">
             {variant === "danger" ? (
               <AlertTriangle className="h-5 w-5 text-[#DC2626]" />
             ) : (
               <CheckCircle2 className="h-5 w-5 text-[#2563EB]" />
             )}
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{title}</h3>
+              {description && (
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+              )}
+            </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+          <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600">
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{description}</p>
-        {children && <div className="mt-4">{children}</div>}
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose} disabled={loading}>
+
+        {/* Scrollable Body */}
+        <div className="px-6 py-4 overflow-y-auto flex-1 text-xs">
+          {children}
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 rounded-b-2xl shrink-0 flex justify-end gap-2">
+          <Button variant="outline" size="sm" onClick={onClose} disabled={loading}>
             Cancel
           </Button>
-          <Button variant={variant} onClick={onConfirm} loading={loading}>
+          <Button variant={variant} size="sm" onClick={onConfirm} loading={loading}>
             {confirmLabel}
           </Button>
         </div>
