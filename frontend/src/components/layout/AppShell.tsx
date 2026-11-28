@@ -28,7 +28,6 @@ import {
   Settings,
   ShieldAlert,
   Sun,
-  TrendingUp,
   User as UserIcon,
   Users,
   X,
@@ -63,7 +62,6 @@ const NAV_SECTIONS: Array<{ title: string; items: NavItem[] }> = [
     items: [
       { label: "Ambiguity Resolution", path: "/ambiguity", icon: MessageSquareWarning },
       { label: "Agent Workspace", path: "/agent-workspace", icon: Bot },
-      { label: "Predictive Intelligence", path: "/predictive", icon: TrendingUp },
       { label: "Allocation Optimizer", path: "/allocation-planner", icon: GitCompareArrows },
       { label: "Agent Recommendations", path: "/recommendations", icon: Lightbulb },
     ],
@@ -84,7 +82,6 @@ const ROUTE_TITLES: Array<{ prefix: string; title: string }> = [
   { prefix: "/orders/", title: "Order Details" },
   { prefix: "/orders", title: "Customer Orders" },
   { prefix: "/delivery-risk", title: "Delivery Problems" },
-  { prefix: "/predictive", title: "Predictive & Decision Intelligence" },
   { prefix: "/agent-workspace", title: "ClarityStock Agent Workspace" },
   { prefix: "/allocation-planner", title: "Allocation Optimizer" },
   { prefix: "/recommendations", title: "Solve Delivery Problems" },

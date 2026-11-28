@@ -24,7 +24,6 @@ import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { UserManagementPage } from "./pages/UserManagementPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ProfilePage } from "./pages/ProfilePage";
-import { PredictiveIntelligencePage } from "./pages/PredictiveIntelligencePage";
 import { AgentWorkspacePage } from "./pages/AgentWorkspacePage";
 
 const queryClient = new QueryClient({
@@ -51,7 +50,7 @@ function ProtectedRoutes() {
         <Route path="/orders/:orderCode" element={<OrderDetailsPage />} />
         <Route path="/allocation-planner" element={<AllocationPlannerPage />} />
         <Route path="/delivery-risk" element={<DeliveryRiskPage />} />
-        <Route path="/predictive" element={<PredictiveIntelligencePage />} />
+        <Route path="/predictive" element={<Navigate to="/" replace />} />
         <Route path="/agent-workspace" element={<AgentWorkspacePage />} />
         <Route path="/ai-copilot" element={<AICopilotPage />} />
         <Route path="/ambiguity" element={<AmbiguityResolutionPage />} />
