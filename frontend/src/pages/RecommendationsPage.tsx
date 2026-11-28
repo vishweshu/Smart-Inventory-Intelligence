@@ -152,6 +152,23 @@ export function RecommendationsPage() {
     onError: (err: any) => setFeedback(`Resolution failed: ${err.message}`),
   });
 
+  const approveProposalMut = useMutation({
+    mutationFn: (propId: number) =>
+      apiFetch<any>(`/api/proposals/${propId}/decision`, {
+        method: "POST",
+        body: JSON.stringify({
+          decision: "Approved",
+          comment: "Approved from Solve Delivery Problems",
+          confirmed: true,
+        }),
+      }),
+    onSuccess: (res) => {
+      setFeedback(`Proposal ${res.proposal_code} approved! Confirmed PO ${res.created_po_id ? "created" : ""} and supply added to Net Availability.`);
+      void qc.invalidateQueries();
+    },
+    onError: (err: any) => setFeedback(`Approval failed: ${err.message}`),
+  });
+
   const dismissMut = useMutation({
     mutationFn: (recId: number) =>
       apiFetch<any>(`/api/recommendations/${recId}/action?action=dismiss`, { method: "POST" }),
@@ -193,6 +210,7 @@ export function RecommendationsPage() {
 
   const canCreateProp = ["INVENTORY_PLANNER", "PROCUREMENT_MANAGER", "ADMIN"].includes(user?.role_name || "");
   const canResolve = ["INVENTORY_PLANNER", "OPERATIONS_MANAGER", "ADMIN"].includes(user?.role_name || "");
+  const canApprove = ["PROCUREMENT_MANAGER", "ADMIN"].includes(user?.role_name || "");
 
   const categories = [
     "ALL",
@@ -457,15 +475,31 @@ export function RecommendationsPage() {
                       </Button>
                     )}
 
-                    {/* Proposal Link if already created */}
-                    {isProposalCreated && r.action_payload?.generated_proposal_code && (
-                      <Link
-                        to="/purchase-orders"
-                        className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
-                      >
-                        <FileCheck2 className="h-3.5 w-3.5" />
-                        View Proposal {r.action_payload.generated_proposal_code}
-                      </Link>
+                    {/* Proposal Link and 1-Click Approve */}
+                    {isProposalCreated && (
+                      <div className="flex items-center gap-2">
+                        {r.action_payload?.generated_proposal_code && (
+                          <Link
+                            to="/purchase-orders"
+                            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                          >
+                            <FileCheck2 className="h-3.5 w-3.5" />
+                            View Proposal {r.action_payload.generated_proposal_code}
+                          </Link>
+                        )}
+                        {canApprove && r.action_payload?.proposal_id && (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            loading={approveProposalMut.isPending}
+                            onClick={() => approveProposalMut.mutate(r.action_payload.proposal_id)}
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                          >
+                            <Check className="h-3 w-3 mr-1" />
+                            Approve PO Now
+                          </Button>
+                        )}
+                      </div>
                     )}
                   </div>
 
@@ -1010,6 +1044,31 @@ export function RecommendationsPage() {
                     >
                       Go to Purchase Orders <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
+                  )}
+                  {!verifyData.can_resolve && verifyData.condition === "AWAITING_APPROVAL" && canApprove && verifyData.details?.proposal_id && (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      loading={approveProposalMut.isPending}
+                      onClick={async () => {
+                        await approveProposalMut.mutateAsync(verifyData.details.proposal_id);
+                        await refetchVerify();
+                      }}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      <Check className="h-3.5 w-3.5 mr-1" />
+                      Approve Proposal & Commit PO
+                    </Button>
+                  )}
+                  {!verifyData.can_resolve && !overrideActive && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setOverrideActive(true)}
+                      className="border-slate-300 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
+                    >
+                      Planner Override
+                    </Button>
                   )}
                   {verifyData.can_resolve ? (
                     <Button

@@ -476,9 +476,10 @@ def verify_recommendation_resolution(
             "can_resolve": False,
             "condition": "WAITING_FOR_MATERIAL",
             "status_label": "Waiting for Material",
-            "message": f"This problem has not been resolved yet. Purchase order is confirmed ({confirmed_incoming:g} {mat.unit} in transit), but materials have not yet arrived at the warehouse.",
+            "message": f"This problem has not been resolved yet. Purchase order {confirmed_po.purchase_order.po_number} is confirmed ({confirmed_incoming:g} {mat.unit} in transit), but materials have not yet arrived at the warehouse.",
             "details": {
                 "material_code": mat.material_code,
+                "po_number": confirmed_po.purchase_order.po_number,
                 "confirmed_incoming": confirmed_incoming,
                 "on_hand": on_hand,
                 "unfulfilled_demand": round(total_unfulfilled, 2),
@@ -493,6 +494,7 @@ def verify_recommendation_resolution(
             "message": f"This problem has not been resolved yet. Purchase proposal {pending_proposal.proposal_code} is pending approval. Materials have not yet been purchased.",
             "details": {
                 "material_code": mat.material_code,
+                "proposal_id": pending_proposal.id,
                 "proposal_code": pending_proposal.proposal_code,
                 "proposed_qty": pending_proposal.proposed_qty,
                 "unfulfilled_demand": round(total_unfulfilled, 2),
@@ -900,3 +902,70 @@ def generate_recommendation_simulation(
         "is_safe_simulation": True,
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
+
+
+def sync_recommendation_statuses(db: Session) -> None:
+    """Synchronizes AIRecommendation statuses with live proposals, POs, and resolved inventory state."""
+    active_recs = db.query(AIRecommendation).filter(AIRecommendation.status.in_(["ACTIVE", "PENDING", "PROPOSAL_CREATED"])).all()
+    updated = False
+    for rec in active_recs:
+        mcode = extract_material_from_recommendation(rec)
+        if not mcode:
+            continue
+        mat = db.query(Material).options(joinedload(Material.balance)).filter(Material.material_code == mcode).first()
+        if not mat or not mat.balance:
+            continue
+
+        # Check if active proposal exists
+        pending_proposal = (
+            db.query(PurchaseOrderProposal)
+            .filter(
+                PurchaseOrderProposal.material_id == mat.id,
+                PurchaseOrderProposal.status.in_(["Draft", "Pending Approval"]),
+            )
+            .first()
+        )
+
+        # Check confirmed PO
+        confirmed_po = (
+            db.query(PurchaseOrderItem)
+            .join(PurchaseOrder, PurchaseOrder.id == PurchaseOrderItem.purchase_order_id)
+            .filter(
+                PurchaseOrderItem.material_id == mat.id,
+                PurchaseOrder.status.in_(["CONFIRMED", "IN_TRANSIT", "DELAYED"]),
+            )
+            .first()
+        )
+
+        # Check open order shortages
+        open_reqs = (
+            db.query(MaterialRequirement)
+            .join(CustomerOrder, CustomerOrder.id == MaterialRequirement.order_id)
+            .filter(
+                MaterialRequirement.material_id == mat.id,
+                CustomerOrder.status.notin_(["Cancelled", "Shipped"]),
+            )
+            .all()
+        )
+        total_unfulfilled = sum(max(0.0, float(r.required_qty) - float(r.allocated_qty)) for r in open_reqs)
+
+        if total_unfulfilled <= 0 and (mat.balance.on_hand_qty - mat.balance.allocated_qty >= 0):
+            if rec.status != "RESOLVED":
+                rec.status = "RESOLVED"
+                updated = True
+        elif pending_proposal or confirmed_po:
+            if rec.status != "PROPOSAL_CREATED":
+                rec.status = "PROPOSAL_CREATED"
+                code = pending_proposal.proposal_code if pending_proposal else (confirmed_po.purchase_order.po_number if confirmed_po else None)
+                rec.action_payload = {
+                    **(rec.action_payload or {}),
+                    "generated_proposal_code": code,
+                }
+                updated = True
+
+    if updated:
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+

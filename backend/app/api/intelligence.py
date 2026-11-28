@@ -263,6 +263,12 @@ def list_recommendations(
     _user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    try:
+        from app.services.problem_solving_service import sync_recommendation_statuses
+        sync_recommendation_statuses(db)
+    except Exception:
+        pass
+
     query = db.query(AIRecommendation)
     if status and status != "ALL":
         query = query.filter(AIRecommendation.status == status)
