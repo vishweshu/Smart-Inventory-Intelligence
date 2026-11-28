@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Clock, MapPin, PackageCheck, Plus, ShieldCheck, Truck, X } from "lucide-react";
@@ -12,6 +13,7 @@ import {
   PageHeader,
   StatusBadge,
 } from "../components/ui/DesignSystem";
+import { LocationTracker } from "../components/logistics/LocationTracker";
 
 export function PurchaseOrdersPage() {
   const { user } = useAuth();
@@ -27,6 +29,13 @@ export function PurchaseOrdersPage() {
 
   const [receiveModalPo, setReceiveModalPo] = useState<any | null>(null);
   const [receiveQty, setReceiveQty] = useState<number>(0);
+  const [trackingPo, setTrackingPo] = useState<string | null>(null);
+
+  const { data: trackingPoData, isLoading: trackingLoading } = useQuery({
+    queryKey: ["po-detail-tracking", trackingPo],
+    queryFn: () => apiFetch<any>(`/api/purchase-orders/${trackingPo}`),
+    enabled: Boolean(trackingPo),
+  });
 
   const { data: proposals, isLoading: pLoading } = useQuery({
     queryKey: ["proposals"],
@@ -252,13 +261,14 @@ export function PurchaseOrdersPage() {
                     <td className="py-2.5 pr-3">{po.is_confirmed ? "Yes" : "No (Draft)"}</td>
                     <td className="py-2.5 pr-3">
                       <StatusBadge status={po.status} />
-                      <div className="mt-1">
-                        <Link
-                          to={`/purchase-orders/${po.po_number}`}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] hover:underline"
+                      <div className="mt-1 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setTrackingPo(po.po_number)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:underline"
                         >
-                          <MapPin className="h-3 w-3" /> Track Location
-                        </Link>
+                          <MapPin className="h-3 w-3" /> Live GPS
+                        </button>
                       </div>
                     </td>
                     <td className="py-2.5">
@@ -419,6 +429,49 @@ export function PurchaseOrdersPage() {
             </div>
           </div>
         </ConfirmModal>
+      )}
+
+      {/* QUICK LIVE LOCATION TRACKING MODAL */}
+      {trackingPo && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4 sm:p-6 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl max-h-[90vh] flex flex-col my-auto animate-scale-in">
+            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-[#2563EB]" />
+                  Live Inbound Location Tracking — {trackingPo}
+                </h3>
+                <p className="text-xs text-slate-500">Real-time GPS telemetry, route checkpoints, and freight status.</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <Link
+                  to={`/purchase-orders/${trackingPo}`}
+                  className="text-xs text-[#2563EB] font-medium hover:underline"
+                >
+                  Open Full PO Details →
+                </Link>
+                <button
+                  onClick={() => setTrackingPo(null)}
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+            <div className="p-5 overflow-y-auto flex-1">
+              {trackingLoading ? (
+                <LoadingState label="Pinging GPS satellite telemetry..." />
+              ) : (
+                <LocationTracker
+                  tracking={trackingPoData?.tracking}
+                  poNumber={trackingPo}
+                  onRefresh={() => void qc.invalidateQueries({ queryKey: ["po-detail-tracking", trackingPo] })}
+                />
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );
